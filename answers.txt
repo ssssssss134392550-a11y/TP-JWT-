@@ -1,0 +1,29 @@
+Name and student ID:
+Individual submission. Record your own results.
+For each step, predict the status, then record the actual HTTP status and a short observation.
+Never copy passwords, cookies or tokens into this file.
+
+SESSION PANEL (restart and refresh before row 1)       Prediction   Actual   Observation
+ 1. My profile before login
+ 2. Sign in as sam with an incorrect password
+ 3. Sign in as sam with the correct password
+ 4. Refresh, then My profile
+ 5. Teacher grades as sam
+ 6. Sign out
+ 7. My profile after logout
+ 8. Sign in as mina
+ 9. Teacher grades as mina
+
+GET TOKEN IN ACCOUNT LOGIN, THEN USE JWT PANEL (restart and refresh before row 10)
+10. Get token as sam with an incorrect password
+11. Get token as sam with the correct password
+12. Immediately click My profile
+13. Immediately click Teacher grades
+14. Wait 65 seconds without getting a new token, then My profile
+
+A. Why do rows 1 and 5 give different codes? Name the function that stops each.
+B. Why must the server read the role from the account instead of a field in the form?
+C. Sign in as sam in both panels, re-entering the password. Immediately refresh.
+   Try both profile buttons. Explain the results using the words cookie, server and variable.
+
+D. Describe how the password moves from your form to authenticate(). Which function checks it?

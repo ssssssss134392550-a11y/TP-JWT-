@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT and session middleware | Express lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f5;color:#162d39;font:17px/1.57 system-ui}main{max-width:840px;margin:auto;padding:42px 5% 70px}h1,h2{letter-spacing:-.04em;line-height:1.12}h1{font-size:clamp(38px,6vw,60px);margin:12px 0}h2{font-size:30px;margin-top:42px}b,a,summary{color:#00695f}small{color:#00695f;font-weight:750;letter-spacing:.12em}pre,output{background:#132f3e;color:#e2ffef;padding:16px;display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace;border-radius:9px}code{background:#dfede8;padding:2px 4px;border-radius:3px;font-size:.9em}aside,details,.panel{padding:15px 20px;border:1px solid #cbdad5;border-radius:12px;margin:14px 0;background:white}aside{background:#e1f3e9}summary,button{cursor:pointer;font-weight:680}button{border:0;border-radius:7px;padding:11px;background:#00695f;color:white;margin:0 5px 10px 0;font-size:15px}button:hover{background:#154159}li{margin-bottom:9px}table{width:100%;border-collapse:collapse;font-size: .93em}th,td{text-align:left;vertical-align:top;padding:9px 5px;border-bottom:1px solid #cbdad5}h3{margin:6px 0 10px}footer{margin-top:35px;font-size:14px} [hidden]{display:none}
+input{font:inherit;padding:7px;max-width:100%}form{display:grid;gap:8px;margin:12px 0;max-width:390px}form button{margin:0}</style><main>
+<small>YEAR 1 &nbsp; / &nbsp; SOFTWARE ENGINEERING</small>
+<h1>Student portal</h1>
+<aside>Use only these fictional accounts. Student <b>sam</b> / Learn-42 &nbsp; · &nbsp; Teacher <b>mina</b> / Teach-73</aside>
+<section class="panel">
+<h3>Account login</h3>
+<form id="login" method="post" action="/session/login">
+  <label for="name">Username</label>
+  <input id="name" name="username" type="text" required>
+
+  <label for="pass">Password</label>
+  <input id="pass" name="password" type="password" required>
+
+  <button type="submit">Sign in</button>
+  <button type="submit" value="jwt">Get token</button>
+</form>
+<output id="feedback" aria-live="polite">Waiting for login.</output>
+</section>
+<p>Sign in starts a session. Get token tests JWT separately. Sign out before switching session accounts.</p>
+<div class="panel" hidden><h3>Session requests</h3>
+<button data-path="/session/me">My profile</button><button data-path="/session/grades">Teacher grades</button><button data-path="/session/logout">Sign out</button>
+<output>Ready for your first request.</output></div><div class="panel" hidden><h3>JWT requests</h3>
+<button data-path="/jwt/me">My profile</button><button data-path="/jwt/grades">Teacher grades</button><button data-path="forget">Forget token</button>
+<output>Ready for your first request.</output></div><p>501 means unfinished. Restarting the server clears sessions and invalidates old tokens. The most recent response appears below each set of buttons.</p></main>
+<script>
+let token = null;
+if(location.origin === 'http://127.0.0.1:3000'){
+  
+  document.querySelectorAll('#live,.panel').forEach(el=>el.hidden=false);
+}
+for(const button of document.querySelectorAll('button[data-path]')){
+  button.onclick=async()=>{
+    const out=button.parentElement.querySelector('output');
+    const path=button.dataset.path;
+    if(path==='forget'){token=null;out.textContent='Token removed from this tab. No server request.';return}
+    const method=/login|logout/.test(path)?'POST':'GET';
+    const headers={};
+    if(path.startsWith('/jwt/') && token && method==='GET') headers.Authorization='Bearer '+token;
+    try{
+      const response=await fetch(path,{method,headers});
+      let body=await response.text();
+      out.textContent=method+' '+path+'  →  '+response.status+'\n'+(body||'Signed out');
+    }catch{out.textContent='Cannot reach the lab. Check that npm start is running.'}
+  }
+}
+// Login exercise
+const feedback = document.querySelector('#feedback');
+function rememberToken(data) {
+  token = data.token;
+  feedback.textContent = '200 Token received. Expires in 60 seconds.';
+}
+async function submitLogin(event) {
+  event.preventDefault();
+  const path = event.submitter?.value === 'jwt' ? '/jwt/login' : '/session/login';
+  if (path === '/jwt/login') token = null;
+    // TODO B : lire les champs et envoyer la requête
+  const username = document.querySelector('#name').value;
+  const password = document.querySelector('#pass').value;
+  document.querySelector('#pass').value = '';
+
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+
+  // TODO C : afficher le résultat
+  if (!response.ok) {
+    const message = response.status === 401
+      ? 'Invalid username or password'
+      : 'Login unavailable';
+    feedback.textContent = response.status + ' ' + message;
+    return;
+  }
+
+  const data = await response.json();
+  if (path === '/jwt/login') {
+    rememberToken(data);
+    return;
+  }
+  feedback.textContent = response.status + ' ' + data.username + ' ' + data.role;
+}
+document.querySelector('#login')?.addEventListener('submit', submitLogin);
+</script></html>
